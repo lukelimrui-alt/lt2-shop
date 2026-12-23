@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LT2 Shop - Marketplace</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">LT2 <span>SHOP</span></div>
+    <div class="balance">Balance: <b id="balance" title="click to edit">$12,500</b></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="market">Market</button>
+    <button class="tab" data-tab="sell">Sell</button>
+    <button class="tab" data-tab="guide">Price Guide</button>
+    <button class="tab" data-tab="trust">Trades &amp; Trust</button>
+    <button class="tab" data-tab="account">Account</button>
+  </nav>
+
+  <main>
+    <section id="market" class="page active">
+      <h2>Market listings</h2>
+      <input id="search" class="search" type="search" placeholder="Search items or sellers..." />
+      <div id="market-list" class="grid"></div>
+    </section>
+
+    <section id="sell" class="page">
+      <h2>Sell an item</h2>
+      <form id="sell-form" class="card form">
+        <label>Item
+          <select id="sell-item"></select>
+        </label>
+        <label>...or custom item name
+          <input id="sell-custom" type="text" placeholder="e.g. Alpha Axe" />
+        </label>
+        <label>Your Roblox username
+          <input id="sell-user" type="text" placeholder="your username" required />
+        </label>
+        <label>Your price ($)
+          <input id="sell-price" type="number" min="1" step="1" placeholder="1000" required />
+        </label>
+        <div class="fee-line">Marketplace fee (2.5%): <b id="fee-preview">$0</b> - you receive <b id="net-preview">$0</b></div>
+        <button type="submit">List item</button>
+        <p id="sell-msg" class="msg"></p>
+      </form>
+    </section>
+
+    <section id="guide" class="page">
+      <h2>Price guide</h2>
+      <p class="hint">Community values - edit values.js to update.</p>
+      <input id="guide-search" class="search" type="search" placeholder="Search the guide..." />
+      <table>
+        <thead><tr><th>Item</th><th>Value</th></tr></thead>
+        <tbody id="guide-body"></tbody>
+      </table>
+    </section>
+
+    <section id="trust" class="page">
+      <h2>How trades work</h2>
+      <div class="card steps">
+        <ol>
+          <li><b>Find a listing</b> and note the seller's username.</li>
+          <li><b>Add each other</b> on Roblox by username.</li>
+          <li><b>Join the same LT2 server</b> together (buyer + seller).</li>
+          <li><b>Meet in-game</b> at an agreed spot, with a moderator present for big trades.</li>
+          <li><b>Trade</b> - buyer drops the money/item, seller drops the item.</li>
+          <li><b>Done.</b> The shop takes a 2.5% cut of the money sent.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>🛡 Moderation</h3>
+        <p class="hint">A mod team reviews flagged listings and can join trades on request.
+        Report scams with the listing link + screenshot.</p>
+      </div>
+      <div class="card">
+        <h3>⚙ Executors (optional)</h3>
+        <p class="hint">Only needed for the in-game cash sync - the wallet works without one.
+        Official sources only, never download executors from random links:<br />
+        <a href="https://wearedevs.net" target="_blank" rel="noopener">WeAreDevs (JJSploit)</a>
+        · <a href="https://whatexpsare.online" target="_blank" rel="noopener">executor status list</a></p>
+      </div>
+      <div class="card">
+        <h3>Rules</h3>
+        <p class="hint">No reselling real money. No fake listings. No impersonating sellers.
+        Scamming = permanent ban from the shop.</p>
+      </div>
+    </section>
+
+    <section id="account" class="page">
+      <h2>Account linking</h2>
+      <div class="card form">
+        <label>Your Roblox username
+          <input id="link-user" type="text" placeholder="username" />
+        </label>
+        <label>or your Roblox user ID (more reliable)
+          <input id="link-id" type="number" placeholder="e.g. 7665991612" />
+        </label>
+        <button id="link-btn">Link account</button>
+        <p class="hint" id="link-token-line">Token: <b id="link-token">-</b></p>
+        <p class="hint">Live in-game balance: <b id="link-balance">-</b> <span id="link-updated"></span></p>
+        <p class="hint">
+          Your shop wallet is saved with your linked account - selling in the shop earns it, buying spends it.
+          <br />Optional: to also show your REAL LT2 cash, copy the token into <code>lt2_sync.lua</code>,
+          run it in LT2 with an executor, and this balance updates every few seconds.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- trade modal -->
+  <div id="trade-modal" class="modal hidden">
+    <div class="modal-card card">
+      <button id="trade-close" class="modal-close">X</button>
+      <h3 id="trade-title">Trade</h3>
+      <p class="hint" id="trade-seller"></p>
+      <ol class="mini-steps">
+        <li>Add <b id="trade-user"></b> on Roblox</li>
+        <li>Join the same LT2 server</li>
+        <li>Meet up + trade (mod optional)</li>
+      </ol>
+      <button id="trade-copy">Copy username</button>
+    </div>
+  </div>
+
+  <script src="values.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

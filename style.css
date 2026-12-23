@@ -1,0 +1,140 @@
+:root {
+  --bg: #121216;
+  --panel: #1c1c22;
+  --panel-2: #24242c;
+  --accent: #00d084;
+  --accent-2: #00a8ff;
+  --text: #eaeaef;
+  --sub: #8b8b96;
+  --stroke: #2e2e38;
+  --danger: #ff5c66;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--stroke);
+}
+.logo { font-weight: 800; font-size: 22px; letter-spacing: 1px; }
+.logo span { color: var(--accent); }
+.balance { color: var(--sub); font-size: 14px; }
+.balance b { color: var(--accent); cursor: pointer; }
+.balance b:hover { text-decoration: underline; }
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding: 14px 22px 0;
+}
+.tab {
+  background: var(--panel);
+  color: var(--sub);
+  border: 1px solid var(--stroke);
+  border-radius: 8px 8px 0 0;
+  padding: 10px 22px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tab.active {
+  background: var(--panel-2);
+  color: var(--text);
+  border-bottom-color: var(--panel-2);
+}
+main { padding: 0 22px 40px; }
+.page { display: none; background: var(--panel-2); border: 1px solid var(--stroke); border-radius: 0 10px 10px 10px; padding: 20px; }
+.page.active { display: block; }
+h2 { margin-bottom: 14px; font-size: 18px; }
+.hint { color: var(--sub); font-size: 13px; margin-bottom: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 14px;
+}
+.card h3 { font-size: 15px; margin-bottom: 6px; }
+.card .seller { color: var(--sub); font-size: 12px; margin-bottom: 10px; }
+.card .price { color: var(--accent); font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+.card button, .form button {
+  background: var(--accent);
+  color: #08120c;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+}
+.card button:hover, .form button:hover { filter: brightness(1.1); }
+.form { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--sub); }
+.form select, .form input {
+  background: var(--panel-2);
+  border: 1px solid var(--stroke);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 14px;
+}
+.fee-line { font-size: 13px; color: var(--sub); }
+.fee-line b { color: var(--accent-2); }
+.msg { font-size: 13px; color: var(--accent); min-height: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--stroke); font-size: 14px; }
+th { color: var(--sub); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+td.value { color: var(--accent); font-weight: 600; }
+
+.search {
+  width: 100%;
+  max-width: 420px;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.search:focus { outline: 1px solid var(--accent); }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.modal.hidden { display: none; }
+.modal-card {
+  width: min(360px, 90vw);
+  position: relative;
+  background: var(--panel-2);
+}
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--panel);
+  color: var(--sub);
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+.mini-steps { margin: 12px 0 14px 18px; color: var(--sub); font-size: 13px; line-height: 1.8; }
+.mini-steps b { color: var(--accent); }
+.steps ol { margin-left: 20px; line-height: 2; font-size: 14px; }
+.steps b { color: var(--accent); }
+#trust .card { margin-top: 12px; }

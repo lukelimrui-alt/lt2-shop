@@ -138,3 +138,26 @@ td.value { color: var(--accent); font-weight: 600; }
 .steps ol { margin-left: 20px; line-height: 2; font-size: 14px; }
 .steps b { color: var(--accent); }
 #trust .card { margin-top: 12px; }
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  margin-top: 10px;
+  color: var(--sub);
+  font-size: 12px;
+  border-top: 1px solid var(--stroke);
+}
+.discord {
+  background: #5865F2;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.discord:hover { filter: brightness(1.1); }
+.card { transition: transform 0.12s ease, border-color 0.12s ease; }
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }

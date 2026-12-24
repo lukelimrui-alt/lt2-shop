@@ -99,6 +99,46 @@ const server = http.createServer((req, res) => {
     if (!acc) return send(res, 404, { error: "not linked" });
     return send(res, 200, { username: acc.username, userId: acc.userId, balance: acc.balance, updated: acc.updated });
   }
+  // ---- trade fees (5%) ----
+  // NOTE: this demo ledger is unauthenticated. Before public launch, lock
+  // /api/owner/* behind the owner account (Roblox OAuth) - anyone could
+  // otherwise mark fees paid or spam trades.
+  data.pendingFees = data.pendingFees || 0;
+  data.trades = data.trades || [];
+  if (url.pathname === "/api/trades/record" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      if (err || !body.seller || !body.item || !(Number(body.amount) > 0)) {
+        return send(res, 400, { error: "need seller, item, amount>0" });
+      }
+      const amount = Number(body.amount);
+      const fee = Math.round(amount * 0.05);
+      const trade = {
+        seller: String(body.seller), buyer: String(body.buyer || "unknown"),
+        item: String(body.item), amount, fee, sellerNet: amount - fee,
+        status: "fee-owed", at: new Date().toISOString(),
+      };
+      data.trades.push(trade);
+      data.pendingFees += fee;
+      save(data);
+      send(res, 200, { ok: true, fee, sellerNet: amount - fee, pendingFees: data.pendingFees });
+    });
+    return;
+  }
+  if (url.pathname === "/api/owner/earnings" && req.method === "GET") {
+    return send(res, 200, { pendingFees: data.pendingFees, trades: data.trades.slice(-20) });
+  }
+  if (url.pathname === "/api/owner/payout" && req.method === "POST") {
+    // Call ONLY after the fee cash was actually dropped to the owner/mod in LT2.
+    readBody(req, (err, body) => {
+      if (err) return send(res, 400, { error: "bad json" });
+      const paid = data.pendingFees;
+      for (const t of data.trades) if (t.status === "fee-owed") t.status = "fee-paid";
+      data.pendingFees = 0;
+      save(data);
+      send(res, 200, { ok: true, markedPaid: paid });
+    });
+    return;
+  }
   if (url.pathname.startsWith("/api/")) return send(res, 404, { error: "unknown endpoint" });
 
   // ---- static files ----

@@ -25,12 +25,12 @@
       <div class="hero">
         <div>
           <h1>🪓 Trade LT2 items, safely.</h1>
-          <p>Buyers and sellers link by Roblox ID, trades are mod-checked, and the shop only takes a 2.5% cut when money actually moves.</p>
+          <p>Buyers and sellers link by Roblox ID, trades are mod-checked, and the shop only takes a 5% cut when money actually moves.</p>
         </div>
         <div class="hero-stats">
           <div><b id="stat-listings">0</b><span>listings</span></div>
           <div><b id="stat-items">0</b><span>items tracked</span></div>
-          <div><b>2.5%</b><span>shop fee</span></div>
+          <div><b>5%</b><span>shop fee</span></div>
         </div>
       </div>
       <h2>Market listings</h2>
@@ -53,7 +53,7 @@
         <label>Your price ($)
           <input id="sell-price" type="number" min="1" step="1" placeholder="1000" required />
         </label>
-        <div class="fee-line">Marketplace fee (2.5%): <b id="fee-preview">$0</b> - you receive <b id="net-preview">$0</b></div>
+        <div class="fee-line">Marketplace fee (5%): <b id="fee-preview">$0</b> - you receive <b id="net-preview">$0</b></div>
         <button type="submit">List item</button>
         <p id="sell-msg" class="msg"></p>
       </form>
@@ -78,7 +78,7 @@
           <li><b>Join the same LT2 server</b> together (buyer + seller).</li>
           <li><b>Meet in-game</b> at an agreed spot, with a moderator present for big trades.</li>
           <li><b>Trade</b> - buyer drops the money/item, seller drops the item.</li>
-          <li><b>Done.</b> The shop takes a 2.5% cut of the money sent.</li>
+          <li><b>Pay the fee.</b> The shop takes 5% of the money sent. That fee is dropped to the shop owner (or the mod running the trade) in-game during the meetup — the seller keeps the other 95%.</li>
         </ol>
       </div>
       <div class="card">
@@ -123,6 +123,11 @@
         <button id="link-btn">Link account</button>
         <p class="hint" id="link-token-line">Token: <b id="link-token">-</b></p>
         <p class="hint">Live in-game balance: <b id="link-balance">-</b> <span id="link-updated"></span></p>
+        <p class="hint">💰 Shop owner earnings owed (5% fees, paid in-game at trade time): <b id="owner-earnings">-</b></p>
+        <p class="hint">How payout works: when a trade completes, the 5% fee is added to “earnings owed” above.
+        At the in-game meetup, the buyer/seller drops that fee amount to the shop owner (or the mod escrow account).
+        The website can’t move LT2 cash by itself — cash only moves player-to-player inside LT2, so someone trusted has to be online for the drop. Once dropped in-game, press “Mark fee paid” below after payout.</p>
+        <button id="fee-paid-btn" type="button">Mark pending fees paid (after in-game drop)</button>
         <p class="hint">
           Your shop wallet is saved with your linked account - selling in the shop earns it, buying spends it.
           <br />Optional: to also show your REAL LT2 cash, copy the token into <code>lt2_sync.lua</code>,

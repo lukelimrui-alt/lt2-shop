@@ -1,5 +1,5 @@
 // LT2 Shop - marketplace front-end
-const FEE_RATE = 0.025; // 2.5% cut on money sent
+const FEE_RATE = 0.05; // 5% cut on money sent
 
 // Shop balance (not your LT2 cash - a website can't read in-game money).
 // It persists in your browser and you can edit it from the header.
@@ -206,6 +206,26 @@ $("link-btn").addEventListener("click", async () => {
 // show a saved token + poll the live balance
 const savedToken = localStorage.getItem("lt2shop_token");
 if (savedToken) $("link-token").textContent = savedToken;
+
+async function refreshOwnerEarnings() {
+  try {
+    const res = await fetch("/api/owner/earnings");
+    if (!res.ok) return;
+    const data = await res.json();
+    $("owner-earnings").textContent = money(data.pendingFees || 0) + " owed";
+  } catch (e) {}
+}
+refreshOwnerEarnings();
+setInterval(refreshOwnerEarnings, 8000);
+
+$("fee-paid-btn")?.addEventListener("click", async () => {
+  if (!confirm("ONLY press this after the 5% fee cash was actually dropped to you/mod in LT2. Mark all pending fees paid?")) return;
+  try {
+    const res = await fetch("/api/owner/payout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const data = await res.json();
+    if (data.ok) $("owner-earnings").textContent = "$0 owed";
+  } catch (e) {}
+});
 
 setInterval(async () => {
   if (!linkedUser) return;

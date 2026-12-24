@@ -138,6 +138,8 @@ td.value { color: var(--accent); font-weight: 600; }
 .steps ol { margin-left: 20px; line-height: 2; font-size: 14px; }
 .steps b { color: var(--accent); }
 #trust .card { margin-top: 12px; }
+.hours { margin: 8px 0 8px 18px; line-height: 1.9; font-size: 14px; }
+.hours b { color: var(--accent); }
 
 footer {
   display: flex;

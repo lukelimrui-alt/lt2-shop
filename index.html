@@ -76,11 +76,18 @@
         Report scams with the listing link + screenshot.</p>
       </div>
       <div class="card">
-        <h3>⚙ Executors (optional)</h3>
-        <p class="hint">Only needed for the in-game cash sync - the wallet works without one.
-        Official sources only, never download executors from random links:<br />
-        <a href="https://wearedevs.net" target="_blank" rel="noopener">WeAreDevs (JJSploit)</a>
-        · <a href="https://whatexpsare.online" target="_blank" rel="noopener">executor status list</a></p>
+        <h3>⚙ Executor (optional, for cash sync only)</h3>
+        <p class="hint">The wallet works without one. This is only if you want the in-game cash sync.
+        <b>Only</b> download from the official site below — fake Solara links are a known malware risk:</p>
+        <p class="hint">
+          <a href="https://getsolara.dev/download" target="_blank" rel="noopener"><b>Download Solara (official)</b></a><br />
+          <a href="https://whatexpsare.online" target="_blank" rel="noopener">Check executor status first</a>
+          · <a href="https://wearedevs.net" target="_blank" rel="noopener">WeAreDevs</a>
+        </p>
+        <p class="hint">⚠ Executors break Roblox's rules and can get an account banned (Solara is listed as detectable).
+        Use an alt account for syncing, never your main.</p>
+        <p class="hint">Sync script: <a href="lt2_sync.lua" download="lt2_sync.lua"><b>Download lt2_sync.lua</b></a>
+        (paste your token from the Account tab into the <code>TOKEN</code> line at the top, then run it in LT2).</p>
       </div>
       <div class="card">
         <h3>Rules</h3>
@@ -98,6 +105,10 @@
         <label>or your Roblox user ID (more reliable)
           <input id="link-id" type="number" placeholder="e.g. 7665991612" />
         </label>
+        <p class="hint">Don't know your ID?
+          <a href="https://www.roblox.com/my/account" target="_blank" rel="noopener">Open your Roblox account page</a>,
+          open your profile, and take the number from the URL:
+          <code>roblox.com/users/<b>7665991612</b>/profile</code></p>
         <button id="link-btn">Link account</button>
         <p class="hint" id="link-token-line">Token: <b id="link-token">-</b></p>
         <p class="hint">Live in-game balance: <b id="link-balance">-</b> <span id="link-updated"></span></p>

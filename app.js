@@ -4,14 +4,20 @@ const FEE_RATE = 0.05; // 5% cut on money sent
 // Shop balance (not your LT2 cash - a website can't read in-game money).
 // It persists in your browser and you can edit it from the header.
 let balance = Number(localStorage.getItem("lt2shop_balance") || 12500);
-let listings = [
-  { item: "Golden Axe", seller: "LumberLord", price: 2600 },
-  { item: "Glow Wood", seller: "TreeMuncher", price: 950 },
-  { item: "Utility Truck", seller: "TruckKing", price: 5200 },
-  { item: "Oak Wood", seller: "Woody", price: 22 },
-  { item: "Race Car", seller: "SpeedDemon", price: 8900 },
-  { item: "Spooky Axe", seller: "GhostChop", price: 870 },
-];
+let listings = []; // real listings from the backend - no demo sellers
+let currentChatKey = null;
+let chatTimer = null;
+
+async function loadListings() {
+  try {
+    const res = await fetch("/api/listings");
+    if (res.ok) {
+      const data = await res.json();
+      listings = data.listings || [];
+    }
+  } catch (e) {}
+  renderMarket($("search") ? $("search").value : "");
+}
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
@@ -61,26 +67,72 @@ function renderMarket(filter = "") {
       <h3>${l.item}</h3>
       <div class="seller">seller: @${l.seller}</div>
       <div class="meta-row"><div class="price">${money(l.price)}</div><span class="chip">${itemCategory(l.item)}</span></div>
-      <button data-trade="${l.item}">Trade</button>`;
+      <button data-trade="${l.id || l.item}">Trade</button>`;
     list.appendChild(card);
   }
   list.querySelectorAll("[data-trade]").forEach((btn) => {
     btn.addEventListener("click", () => openTrade(btn.dataset.trade));
   });
+  updateStats();
 }
 
-function openTrade(item) {
-  const l = listings.find((x) => x.item === item);
+function openTrade(idOrItem) {
+  const l = listings.find((x) => x.id === idOrItem) || listings.find((x) => x.item === idOrItem);
   if (!l) return;
   $("trade-title").textContent = "Trade: " + l.item + " - " + money(l.price);
   $("trade-seller").textContent = "Seller: @" + l.seller;
   $("trade-user").textContent = l.seller;
   $("trade-modal").classList.remove("hidden");
+  currentChatKey = l.id || (l.item + "|" + l.seller);
+  const savedName = localStorage.getItem("lt2shop_chat_name") || linkedUser || "";
+  if (savedName && $("chat-name")) $("chat-name").value = savedName;
+  loadChat();
+  if (chatTimer) clearInterval(chatTimer);
+  chatTimer = setInterval(loadChat, 3000);
   $("trade-copy").onclick = () => {
     navigator.clipboard && navigator.clipboard.writeText(l.seller);
     $("trade-copy").textContent = "Copied!";
     setTimeout(() => ($("trade-copy").textContent = "Copy username"), 900);
   };
+}
+
+async function loadChat() {
+  if (!currentChatKey) return;
+  try {
+    const res = await fetch("/api/chat?key=" + encodeURIComponent(currentChatKey));
+    if (!res.ok) return;
+    const data = await res.json();
+    const box = $("chat-messages");
+    if (!box) return;
+    if (!data.messages || data.messages.length === 0) {
+      box.innerHTML = '<p class="hint">No messages yet — say hi to the seller.</p>';
+      return;
+    }
+    box.innerHTML = data.messages.map((m) =>
+      `<div class="msg-line"><span class="who">${escapeHtml(m.user)}</span><span class="when">${new Date(m.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span><br>${escapeHtml(m.text)}</div>`
+    ).join("");
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {}
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function sendChat() {
+  const text = $("chat-input").value.trim();
+  const user = $("chat-name").value.trim() || "anonymous";
+  if (!text || !currentChatKey) return;
+  localStorage.setItem("lt2shop_chat_name", user);
+  $("chat-input").value = "";
+  try {
+    await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: currentChatKey, user, text }),
+    });
+  } catch (e) {}
+  loadChat();
 }
 
 function updateBalance() {
@@ -156,6 +208,11 @@ function setupSell() {
     const user = $("sell-user").value.trim();
     const price = Number($("sell-price").value);
     if (!item || !price || price <= 0 || !user) return;
+    fetch("/api/listings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ item, seller: user, price }),
+    }).catch(() => {});
     listings.push({ item, seller: user, price });
     renderMarket($("search").value);
     $("sell-msg").textContent = `${item} listed for ${money(price)} by @${user} - fee ${money(price * FEE_RATE)}`;
@@ -168,13 +225,18 @@ function setupSell() {
 setupTabs();
 fillSellItems();
 renderGuide();
-renderMarket();
+loadListings();
 updateBalance();
 setupSell();
+$("chat-send")?.addEventListener("click", sendChat);
+$("chat-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
 $("search").addEventListener("input", () => renderMarket($("search").value));
 $("guide-search").addEventListener("input", () => renderGuide($("guide-search").value));
-$("trade-close").addEventListener("click", () => $("trade-modal").classList.add("hidden"));
+$("trade-close").addEventListener("click", () => {
+  $("trade-modal").classList.add("hidden");
+  if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
+});
 
 // ---- account linking (talks to server.js backend) ----
 let linkedUser = localStorage.getItem("lt2shop_user") || "";

@@ -139,6 +139,43 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  // ---- listings + per-listing chat (real, no fake sellers) ----
+  data.listings = data.listings || [];
+  data.chats = data.chats || {};
+  if (url.pathname === "/api/listings" && req.method === "GET") {
+    return send(res, 200, { listings: data.listings });
+  }
+  if (url.pathname === "/api/listings" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      const item = String(body.item || "").trim();
+      const seller = String(body.seller || "").trim();
+      const price = Number(body.price) || 0;
+      if (err || !item || !seller || price <= 0) return send(res, 400, { error: "need item, seller, price>0" });
+      const listing = { id: crypto.randomBytes(6).toString("hex"), item, seller, price, at: new Date().toISOString() };
+      data.listings.push(listing);
+      save(data);
+      send(res, 200, { ok: true, listing });
+    });
+    return;
+  }
+  if (url.pathname === "/api/chat" && req.method === "GET") {
+    const key = url.searchParams.get("key") || "";
+    return send(res, 200, { messages: data.chats[key] || [] });
+  }
+  if (url.pathname === "/api/chat" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      const key = String(body.key || "");
+      const user = String(body.user || "anonymous").trim().slice(0, 40);
+      const text = String(body.text || "").trim().slice(0, 500);
+      if (err || !key || !text) return send(res, 400, { error: "need key + text" });
+      data.chats[key] = data.chats[key] || [];
+      data.chats[key].push({ user, text, at: new Date().toISOString() });
+      if (data.chats[key].length > 200) data.chats[key] = data.chats[key].slice(-200);
+      save(data);
+      send(res, 200, { ok: true, messages: data.chats[key] });
+    });
+    return;
+  }
   if (url.pathname.startsWith("/api/")) return send(res, 404, { error: "unknown endpoint" });
 
   // ---- static files ----

@@ -16,7 +16,33 @@ let listings = [
 const $ = (id) => document.getElementById(id);
 const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
 
+function itemIcon(item) {
+  const s = item.toLowerCase();
+  if (s.includes("axe") || s.includes("hatchet")) return "🪓";
+  if (s.includes("truck") || s.includes("car")) return "🚚";
+  if (s.includes("sawmill")) return "🪚";
+  if (s.includes("wire")) return "⚡";
+  if (s.includes("gift") || s.includes("present")) return "🎁";
+  if (s.includes("glass")) return "🪟";
+  if (s.includes("lamp")) return "💡";
+  if (s.includes("wood") || s.includes("log") || s.includes("plank")) return "🪵";
+  return "📦";
+}
+function itemCategory(item) {
+  const s = item.toLowerCase();
+  if (s.includes("axe") || s.includes("hatchet")) return "Axe";
+  if (s.includes("truck") || s.includes("car")) return "Vehicle";
+  if (s.includes("wire")) return "Wire";
+  if (s.includes("wood") || s.includes("log") || s.includes("plank")) return "Wood";
+  return "Item";
+}
+function updateStats() {
+  if ($("stat-listings")) $("stat-listings").textContent = listings.length;
+  if ($("stat-items")) $("stat-items").textContent = Object.keys(ITEM_VALUES).length;
+}
+
 function renderMarket(filter = "") {
+  updateStats();
   const list = $("market-list");
   list.innerHTML = "";
   const q = filter.trim().toLowerCase();
@@ -31,9 +57,10 @@ function renderMarket(filter = "") {
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
+      <div class="item-icon" aria-hidden="true">${itemIcon(l.item)}</div>
       <h3>${l.item}</h3>
       <div class="seller">seller: @${l.seller}</div>
-      <div class="price">${money(l.price)}</div>
+      <div class="meta-row"><div class="price">${money(l.price)}</div><span class="chip">${itemCategory(l.item)}</span></div>
       <button data-trade="${l.item}">Trade</button>`;
     list.appendChild(card);
   }

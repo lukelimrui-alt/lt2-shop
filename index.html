@@ -33,8 +33,16 @@
           <div><b>5%</b><span>shop fee</span></div>
         </div>
       </div>
-      <h2>Market listings</h2>
-      <input id="search" class="search" type="search" placeholder="Search items or sellers..." />
+      <h2>Market listings <span id="result-count" class="hint"></span></h2>
+      <div class="toolbar">
+        <input id="search" class="search toolbar-search" type="search" placeholder="Search items or sellers..." />
+        <select id="sort"><option value="new">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name A-Z</option></select>
+        <select id="category"><option value="">All categories</option><option>Axle</option><option>Axe</option><option>Vehicle</option><option>Wood</option><option>Wire</option><option>Item</option></select>
+        <label class="check"><input type="checkbox" id="fav-only" /> Favorites only</label>
+        <label class="check"><input type="checkbox" id="mine-only" /> My listings</label>
+        <button type="button" id="clear-filters" class="ghost">Clear</button>
+      </div>
+      <p class="hint">Tip: on <b>your own</b> listing, double-click (PC) / double-tap (mobile) or right-click to cancel it.</p>
       <div id="market-list" class="grid"></div>
     </section>
 
@@ -179,6 +187,7 @@
     <a id="discord-link" class="discord" href="https://discord.gg/GQJNPeM4S" target="_blank" rel="noopener">Join the Discord</a>
   </footer>
 
+  <div id="toast" class="toast hidden" role="status"></div>
   <script src="values.js"></script>
   <script src="app.js"></script>
 </body>

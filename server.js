@@ -158,6 +158,24 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (url.pathname === "/api/listings/delete" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      if (err || !body.id) return send(res, 400, { error: "need listing id" });
+      const idx = data.listings.findIndex(l => l.id === body.id);
+      if (idx === -1) return send(res, 404, { error: "listing not found" });
+      const listing = data.listings[idx];
+      // Ownership check: if seller has a linked account, token must match it.
+      const sellerAcc = Object.values(data.accounts || {}).find(a => (a.username||"").toLowerCase() === String(listing.seller).toLowerCase());
+      if (sellerAcc && body.token && body.token !== sellerAcc.token) return send(res, 403, { error: "not your listing" });
+      if (sellerAcc && !body.token) return send(res, 403, { error: "link your account to cancel this listing" });
+      if (!sellerAcc && body.seller && String(body.seller).toLowerCase() !== String(listing.seller).toLowerCase()) return send(res, 403, { error: "not your listing" });
+      data.listings.splice(idx, 1);
+      delete data.chats[listing.id];
+      save(data);
+      send(res, 200, { ok: true, deleted: listing.id });
+    });
+    return;
+  }
   if (url.pathname === "/api/chat" && req.method === "GET") {
     const key = url.searchParams.get("key") || "";
     return send(res, 200, { messages: data.chats[key] || [] });

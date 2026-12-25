@@ -249,6 +249,19 @@ tr:hover td { background: rgba(255,255,255,0.03); }
 .chat-row #chat-name { width: 28%; }
 .chat-row #chat-input { flex: 1; }
 .chat-row #chat-send { width: auto; padding: 9px 12px; }
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.toolbar-search{flex:1 1 260px;margin-bottom:0!important}
+.toolbar select{background:var(--panel);border:1px solid var(--stroke);color:var(--text);border-radius:8px;padding:10px}
+.check{font-size:13px;color:var(--sub);display:flex;gap:6px;align-items:center}
+.ghost{background:transparent!important;color:var(--sub)!important;border:1px solid var(--stroke)!important;width:auto!important}
+.card{position:relative}.card.mine{border-color:rgba(0,208,132,.6)}
+.fav{position:absolute!important;top:8px;right:8px;width:34px!important;padding:4px!important;background:var(--panel-2)!important;color:#ffd84d!important;border:1px solid var(--stroke)!important}
+.deal-row{display:flex;flex-wrap:wrap;gap:6px;min-height:22px;margin-bottom:8px}
+.chip.deal{color:#00d084;background:rgba(0,208,132,.12)}
+.chip.pricey{color:#ffb84d}.chip.mine-chip{color:#08120c;background:var(--accent)}
+.empty{grid-column:1/-1;text-align:center;padding:28px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#08120c;font-weight:700;padding:12px 18px;border-radius:999px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.hidden{display:none}
 @media (max-width: 640px) {
   header, footer { flex-direction: column; gap: 8px; align-items: flex-start; }
   main { padding: 0 12px 32px; }

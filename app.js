@@ -47,33 +47,54 @@ function updateStats() {
   if ($("stat-items")) $("stat-items").textContent = Object.keys(ITEM_VALUES).length;
 }
 
+let favorites = new Set(JSON.parse(localStorage.getItem("lt2shop_favs") || "[]"));
+function saveFavs(){ localStorage.setItem("lt2shop_favs", JSON.stringify([...favorites])); }
+function toast(msg){ const t=$("toast"); if(!t) return; t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add("hidden"),2600); }
+function isMine(l){ const me=(localStorage.getItem("lt2shop_user")||linkedUser||"").toLowerCase(); const mine=JSON.parse(localStorage.getItem("lt2shop_my_sellers")||"[]").map(s=>s.toLowerCase()); return me && l.seller.toLowerCase()===me || mine.includes(l.seller.toLowerCase()); }
+async function cancelListing(l){
+  if(!confirm(`Cancel your listing "${l.item}" for ${money(l.price)}?`)) return;
+  try{
+    const res=await fetch("/api/listings/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:l.id,seller:localStorage.getItem("lt2shop_user")||l.seller,token:localStorage.getItem("lt2shop_token")||undefined})});
+    const d=await res.json().catch(()=>({}));
+    if(!res.ok){ toast(d.error||"Could not cancel — link your account first"); return; }
+    listings=listings.filter(x=>x.id!==l.id); favorites.delete(l.id); saveFavs(); renderMarket($("search")?.value||""); toast("Listing cancelled");
+  }catch(e){ toast("Server offline"); }
+}
 function renderMarket(filter = "") {
   updateStats();
-  const list = $("market-list");
+  const list = $("market-list"); if(!list) return;
   list.innerHTML = "";
   const q = filter.trim().toLowerCase();
-  const shown = listings.filter(
-    (l) => !q || l.item.toLowerCase().includes(q) || l.seller.toLowerCase().includes(q)
-  );
-  if (shown.length === 0) {
-    list.innerHTML = '<p class="hint">No listings match - try another search.</p>';
-    return;
-  }
+  const sort=$("sort")?.value||"new", cat=$("category")?.value||"";
+  let shown=listings.filter(l=>(!q||l.item.toLowerCase().includes(q)||l.seller.toLowerCase().includes(q))
+    && (!cat || itemCategory(l.item)===cat || (cat==="Axle"&&itemCategory(l.item)==="Axe"))
+    && (!$("fav-only")?.checked || favorites.has(l.id))
+    && (!$("mine-only")?.checked || isMine(l)));
+  shown=[...shown].sort((a,b)=> sort==="price-low"?a.price-b.price: sort==="price-high"?b.price-a.price: sort==="name"?a.item.localeCompare(b.item): new Date(b.at||0)-new Date(a.at||0));
+  if($("result-count")) $("result-count").textContent=`(${shown.length} shown)`;
+  if (shown.length === 0) { list.innerHTML = '<div class="card empty"><h3>No listings found</h3><p class="hint">Try clearing filters — or be the first to sell it.</p></div>'; return; }
   for (const l of shown) {
-    const card = document.createElement("div");
-    card.className = "card";
+    const card = document.createElement("div"); card.className = "card"+(isMine(l)?" mine":"");
+    const guide=ITEM_VALUES[l.item], diff=guide? Math.round((l.price-guide)/guide*100):null;
+    const deal=diff!==null && diff<=-10? `<span class="chip deal">${Math.abs(diff)}% under guide</span>`: diff!==null && diff>=25? `<span class="chip pricey">+${diff}% vs guide</span>`:"";
     card.innerHTML = `
+      <button type="button" class="fav ${favorites.has(l.id)?"on":""}" data-fav="${l.id||""}" aria-label="Favorite">${favorites.has(l.id)?"★":"☆"}</button>
       <div class="item-icon" aria-hidden="true">${itemIcon(l.item)}</div>
-      <h3>${l.item}</h3>
-      <div class="seller">seller: @${l.seller}</div>
+      <h3>${escapeHtml(l.item)}</h3>
+      <div class="seller">seller: @${escapeHtml(l.seller)} ${l.at? "· "+new Date(l.at).toLocaleDateString():""}</div>
       <div class="meta-row"><div class="price">${money(l.price)}</div><span class="chip">${itemCategory(l.item)}</span></div>
-      <button data-trade="${l.id || l.item}">Trade</button>`;
+      <div class="deal-row">${deal}${isMine(l)?'<span class="chip mine-chip">YOURS — double-click / right-click to cancel</span>':""}</div>
+      <button data-trade="${l.id || escapeHtml(l.item)}">Trade</button>`;
+    if(isMine(l) && l.id){
+      card.addEventListener("dblclick",()=>cancelListing(l));
+      card.addEventListener("contextmenu",(e)=>{e.preventDefault();cancelListing(l);});
+      let lastTap=0;
+      card.addEventListener("touchend",()=>{const n=Date.now(); if(n-lastTap<350) cancelListing(l); lastTap=n;},{passive:true});
+    }
     list.appendChild(card);
   }
-  list.querySelectorAll("[data-trade]").forEach((btn) => {
-    btn.addEventListener("click", () => openTrade(btn.dataset.trade));
-  });
-  updateStats();
+  list.querySelectorAll("[data-trade]").forEach((btn)=>btn.addEventListener("click",()=>openTrade(btn.dataset.trade)));
+  list.querySelectorAll("[data-fav]").forEach((btn)=>btn.addEventListener("click",(e)=>{e.stopPropagation(); const id=btn.dataset.fav; favorites.has(id)?favorites.delete(id):favorites.add(id); saveFavs(); renderMarket($("search").value);}));
 }
 
 function openTrade(idOrItem) {
@@ -208,12 +229,12 @@ function setupSell() {
     const user = $("sell-user").value.trim();
     const price = Number($("sell-price").value);
     if (!item || !price || price <= 0 || !user) return;
+    const mine=JSON.parse(localStorage.getItem("lt2shop_my_sellers")||"[]"); if(!mine.includes(user)){mine.push(user);localStorage.setItem("lt2shop_my_sellers",JSON.stringify(mine));}
     fetch("/api/listings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ item, seller: user, price }),
-    }).catch(() => {});
-    listings.push({ item, seller: user, price });
+    }).then(r=>r.json()).then(d=>{ if(d.listing) listings.push(d.listing); }).catch(()=>listings.push({id:"local-"+Date.now(),item,seller:user,price,at:new Date().toISOString()}));
     renderMarket($("search").value);
     $("sell-msg").textContent = `${item} listed for ${money(price)} by @${user} - fee ${money(price * FEE_RATE)}`;
     $("sell-price").value = "";
@@ -231,7 +252,10 @@ setupSell();
 $("chat-send")?.addEventListener("click", sendChat);
 $("chat-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
-$("search").addEventListener("input", () => renderMarket($("search").value));
+let searchTimer;
+$("search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer=setTimeout(()=>renderMarket($("search").value),120); });
+["sort","category","fav-only","mine-only"].forEach(id=>$(id)?.addEventListener("change",()=>renderMarket($("search").value)));
+$("clear-filters")?.addEventListener("click",()=>{ $("search").value=""; $("sort").value="new"; $("category").value=""; $("fav-only").checked=false; $("mine-only").checked=false; renderMarket(""); });
 $("guide-search").addEventListener("input", () => renderGuide($("guide-search").value));
 $("trade-close").addEventListener("click", () => {
   $("trade-modal").classList.add("hidden");
